@@ -14,8 +14,10 @@ import industries.angelic.visualworkbenchlegacy.inventory.TableGrid;
 
 @Pseudo
 @Mixin(
-    targets = { "com.pam.harvestcraft.BlockPamPot", "com.pam.harvestcraft.BlockPamCuttingBoard",
-        "twilightforest.block.BlockTFUncraftingTable", "industries.angelic.adventuraarcanacore.wood.bench.BenchBlock",
+    targets = { "fox.spiteful.avaritia.blocks.BlockDoubleCraft", "fox.spiteful.avaritia.blocks.BlockTripleCraft",
+        "ganymedes01.etfuturum.blocks.BlockSmithingTable", "com.pam.harvestcraft.BlockPamPot",
+        "com.pam.harvestcraft.BlockPamCuttingBoard", "twilightforest.block.BlockTFUncraftingTable",
+        "industries.angelic.adventuraarcanacore.wood.bench.BenchBlock",
         "mods.natura.blocks.overrides.AlternateWorkbench",
         "DelirusCrux.Netherlicious.Common.Blocks.NetherCraftingTable",
         "com.gildedgames.the_aether.blocks.container.BlockSkyrootWorkbench" },

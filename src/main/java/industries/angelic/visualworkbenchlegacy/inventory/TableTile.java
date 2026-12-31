@@ -20,16 +20,28 @@ import industries.angelic.visualworkbenchlegacy.compat.Station;
 import industries.angelic.visualworkbenchlegacy.compat.TableOptions;
 import industries.angelic.visualworkbenchlegacy.network.Displays;
 
-public final class TableTile extends TileEntity implements ISidedInventory {
+public class TableTile extends TileEntity implements ISidedInventory {
 
-    private static final int[] NO_SLOTS = {};
+    static final int[] NO_SLOTS = {};
     private static final int[] SLOTS = { 0, 1, 2, 3, 4, 5, 6, 7, 8 };
-    private final ItemStack[] items = new ItemStack[9];
+    final int width, height, resultSlot;
+    private final ItemStack[] items;
     private final List<TableGrid> viewers = new ArrayList<>();
     private boolean removed;
     private boolean refreshing;
     private ItemStack preview;
     private boolean previewDirty = true;
+
+    public TableTile() {
+        this(3, 3, 0);
+    }
+
+    TableTile(int width, int height, int resultSlot) {
+        this.width = width;
+        this.height = height;
+        this.resultSlot = resultSlot;
+        items = new ItemStack[width * height];
+    }
 
     @Override
     public boolean canUpdate() {
@@ -67,14 +79,14 @@ public final class TableTile extends TileEntity implements ISidedInventory {
                 return false;
             }
         };
-        InventoryCrafting copy = new InventoryCrafting(owner, 3, 3);
+        InventoryCrafting copy = new InventoryCrafting(owner, width, height);
         for (int i = 0; i < items.length; i++) {
             if (items[i] != null) copy.setInventorySlotContents(i, items[i].copy());
         }
         Station station = worldObj == null ? null : Station.find(getBlockType());
-        if (station == Station.POT || station == Station.BOARD) {
-            String manager = "com.pam.harvestcraft.CraftingManagerPam"
-                + (station == Station.POT ? "Pot" : "CuttingBoard");
+        if (station == Station.POT || station == Station.BOARD || station == Station.SMITHING) {
+            String manager = station == Station.SMITHING ? "ganymedes01.etfuturum.recipes.SmithingTableRecipes"
+                : "com.pam.harvestcraft.CraftingManagerPam" + (station == Station.POT ? "Pot" : "CuttingBoard");
             try {
                 Class<?> type = Class.forName(manager);
                 Object instance = type.getMethod("getInstance")
@@ -192,7 +204,9 @@ public final class TableTile extends TileEntity implements ISidedInventory {
 
     @Override
     public boolean isItemValidForSlot(int slot, ItemStack stack) {
-        return slot >= 0 && slot < 9 && !removed && (worldObj == null || TableOptions.mode(getBlockType()).storage);
+        return slot >= 0 && slot < items.length
+            && !removed
+            && (worldObj == null || TableOptions.mode(getBlockType()).storage);
     }
 
     @Override
@@ -211,7 +225,7 @@ public final class TableTile extends TileEntity implements ISidedInventory {
         ItemStack current = items[slot];
         if (current != null && !matches(stack, current)) return false;
         int limit = current == null ? stack.getMaxStackSize() : current.stackSize;
-        for (int i = current == null ? 0 : slot + 1; i < 9; i++) {
+        for (int i = current == null ? 0 : slot + 1; i < items.length; i++) {
             if (items[i] != null && items[i].stackSize < limit && matches(stack, items[i])) return false;
         }
         return true;

@@ -12,17 +12,19 @@ import net.minecraft.tileentity.TileEntity;
 import cpw.mods.fml.common.Loader;
 import cpw.mods.fml.common.registry.GameRegistry;
 import industries.angelic.visualworkbenchlegacy.VisualWorkbenchLegacy;
+import industries.angelic.visualworkbenchlegacy.inventory.SmithingTile;
 import industries.angelic.visualworkbenchlegacy.inventory.TableTile;
 import industries.angelic.visualworkbenchlegacy.inventory.UncraftingTile;
 
 public final class Tables {
 
     public static final int VANILLA = 1, AAC = 2, FORESTRY = 3, TINKERS = 4, BOOK = 5, UNCRAFTING = 6, ARCANE = 9,
-        GOLEM = 10, CUTTING = 11;
+        GOLEM = 10, CUTTING = 11, SMITHING = 12, PROJECT = 13, REMOTE = 14;
     private static final Map<Class<?>, Tables> TYPES = new HashMap<>();
     private final int kind;
+    private RemoteWorkbench remote;
     private Field recipes, recipeIndex;
-    private Method pattern;
+    private Method pattern, isPlan;
     private Method result;
     private volatile boolean disabled;
 
@@ -36,6 +38,8 @@ public final class Tables {
         if (Loader.isModLoaded("adventuraarcanacore")
             && GameRegistry.findBlock("adventuraarcanacore", "worktable") != null)
             register(AAC, "industries.angelic.adventuraarcanacore.worktable.TileWorktable");
+        if (Loader.isModLoaded("ProjRed|Expansion")) register(PROJECT, "mrtjp.projectred.expansion.TileProjectBench");
+        if (Loader.isModLoaded("RIO")) register(REMOTE, "remoteio.common.tile.TileIntelligentWorkbench");
         if (Loader.isModLoaded("Forestry")) register(FORESTRY, "forestry.factory.tiles.TileWorktable");
         if (Loader.isModLoaded("Thaumcraft")) register(ARCANE, "thaumcraft.common.tiles.TileArcaneWorkbench");
         if (Loader.isModLoaded("Automagy")) register(GOLEM, "tuhljin.automagy.tiles.TileEntityGolemWorkbench");
@@ -49,7 +53,13 @@ public final class Tables {
         try {
             Class<?> type = Class.forName(name, false, Tables.class.getClassLoader());
             Tables adapter = new Tables(kind);
-            if (kind == AAC) {
+            if (kind == REMOTE) adapter.remote = new RemoteWorkbench(type);
+            else if (kind == PROJECT) {
+                type.asSubclass(IInventory.class);
+                adapter.pattern = type.getMethod("invCrafting");
+                adapter.isPlan = type.getMethod("isPlanRecipe");
+                adapter.result = type.getMethod("invResult");
+            } else if (kind == AAC) {
                 adapter.pattern = type.getMethod("getPattern", int.class);
                 adapter.result = type.getMethod("getOutput");
             } else if (kind == FORESTRY) {
@@ -84,6 +94,7 @@ public final class Tables {
 
     public static int kind(TileEntity tile) {
         if (tile instanceof UncraftingTile) return UNCRAFTING;
+        if (tile instanceof SmithingTile) return SMITHING;
         if (tile instanceof BookTable) return BOOK;
         Tables adapter = tile == null ? null : TYPES.get(tile.getClass());
         return adapter == null || adapter.disabled ? 0 : adapter.kind;
@@ -98,10 +109,16 @@ public final class Tables {
     }
 
     public static ItemStack[] read(TileEntity tile) {
+        return read(tile, null);
+    }
+
+    public static ItemStack[] read(TileEntity tile, ItemStack[] previous) {
         if (tile instanceof UncraftingTile table) return table.display();
+        if (tile instanceof SmithingTile table) return Station.smithing(table, table.preview());
         if (tile instanceof BookTable book) return book.visualworkbenchlegacy$pattern();
         Tables adapter = TYPES.get(tile.getClass());
         try {
+            if (adapter.remote != null) return adapter.remote.read(tile, previous);
             return adapter.snapshot(tile);
         } catch (ReflectiveOperationException | RuntimeException | LinkageError ex) {
             adapter.disabled = true;
@@ -121,6 +138,8 @@ public final class Tables {
             if (grid.getStackInSlot(0) != null) stacks[9] = ItemStack.copyItemStack(grid.getStackInSlot(4));
             return stacks;
         }
+        // ProjectRed leaves invCrafting populated after clearing a recipe. Use it only for an active plan.
+        if (kind == PROJECT && (boolean) isPlan.invoke(tile)) grid = (IInventory) pattern.invoke(tile);
         if (kind == GOLEM) {
             // The tile inventory holds stock. Only the selected ghost pattern belongs on the table.
             IInventory[] patterns = (IInventory[]) recipes.get(tile);
@@ -141,6 +160,8 @@ public final class Tables {
             ItemStack output = switch (kind) {
                 case VANILLA -> ((TableTile) tile).preview();
                 case TINKERS -> grid.getStackInSlot(0);
+                // Slots 9-26 are supplies. Slot 27 is the plan, never a display input.
+                case PROJECT -> ((IInventory) result.invoke(tile)).getStackInSlot(0);
                 case ARCANE -> grid.getStackInSlot(9); // Thaumcraft owns research, vis and the wand in slot 10.
                 case GOLEM -> (ItemStack) result.invoke(grid); // Avoid the tile's mutating fuzzy recipe search.
                 default -> (ItemStack) result.invoke(tile);

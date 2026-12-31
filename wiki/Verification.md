@@ -2,7 +2,7 @@
 
 ## What gets saved and displayed
 
-Vanilla, Skyroot, Natura, Netherlicious and AAC wooden crafting tables gain shared storage by default.
+Vanilla, Skyroot, Natura, Netherlicious, AAC wooden crafting tables and both compressed Avaritia tables gain shared storage by default.
 The original block IDs and container slot numbers stay the same. Each table keeps nine input stacks.
 A result preview is never saved or dropped. With no GUI open, the server
 checks recipes on copies of the inputs. With viewers, it uses the result
@@ -30,8 +30,9 @@ blocks, follow the local player while crafting, or stay fixed.
 ## Automated checks
 
 Run `VERSION=0.0.1 ./gradlew --offline spotlessApply build` with JDK 25
-after caching dependencies. Thirteen tests passed.
+after caching dependencies. Fifteen tests passed.
 
+* Smithing saves two real inputs, keeps damage and names and clears stale previews when either input is absent.
 * Two grid views share a sparse inventory. Closing preserves a named damaged
   tool and variant planks through an NBT round trip.
 * Changing the grid changes the preview from sticks to a button to empty.
@@ -113,6 +114,33 @@ The dedicated server used Java 8. The mod and UniMixins belong on both sides.
   other two displays stayed visible and the arcane GUI still crafted
   four sticks. The full [development set](Thaumcraft.md) reached the
   client menu with all three integrations registered.
+
+## Additional workbenches
+
+Tested together in an isolated Java 25 client with Et Futurum Requiem
+2.7.10-GTNH, Avaritia 1.102, ProjectRed 4.12.53-GTNH and RemoteIO 2.7.12.
+The last three came from the GTNH 2.9.3 client archive. Its Et Futurum
+2.6.68-GTNH smithing block, menu, result slot and recipe manager also
+matched the tested bytecode.
+
+* Filled the two compressed tables with a diamond pickaxe and a clock,
+  the Smithing Table with a netherite upgrade, the Project Bench with
+  a compass and the Intelligent Workbench with a diamond sword.
+  Reopened the world and shift-crafted one of each.
+* The Project Bench kept an emerald in its supply slots. It never appeared
+  in the display. Wrote a stick recipe to a plan and removed both planks.
+  The plan still displayed the recipe.
+* Set the Compressed Crafting Table to `STORAGE_ONLY`, the Double Compressed
+  Crafting Table to `OFF` and the Smithing Table to `DISPLAY_ONLY`.
+  After close, only the first retained its inputs. The native RemoteIO
+  display switch hid the sword recipe and left its ingredients in place.
+* Disabled both native displays and restarted. Both benches stayed hidden
+  and reopened with the same items. Switching the Compressed Crafting Table
+  to `OFF` returned three diamonds and two sticks once.
+* Upgraded a pickaxe named Prospector with 73 damage. The name and damage
+  survived closing, reopening and taking the upgraded pickaxe.
+* Reopened stick recipes on Natura and Netherlicious tables and fruit
+  salad on the HarvestCraft cutting board with the new integrations loaded.
 
 ## Remaining coverage
 

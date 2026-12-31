@@ -12,6 +12,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 
 import industries.angelic.visualworkbenchlegacy.compat.Station;
+import industries.angelic.visualworkbenchlegacy.inventory.SmithingTile;
 import industries.angelic.visualworkbenchlegacy.inventory.TableTile;
 import industries.angelic.visualworkbenchlegacy.inventory.UncraftingTile;
 
@@ -29,7 +30,8 @@ public abstract class MixinChunk {
         if (tile instanceof UncraftingTile table) return table.hasInputs() && Station.find(block) == Station.UNCRAFTING;
         if (tile instanceof TableTile table && table.occupied() > 0) {
             Station station = Station.find(block);
-            return station != null && station != Station.UNCRAFTING;
+            return station != null && station != Station.UNCRAFTING
+                && (station == Station.SMITHING) == (table instanceof SmithingTile);
         }
         return false;
     }

@@ -13,7 +13,8 @@ import industries.angelic.visualworkbenchlegacy.inventory.TableGrid;
 
 @Pseudo
 @Mixin(
-    targets = { "com.gildedgames.the_aether.inventory.ContainerSkyrootWorkbench",
+    targets = { "fox.spiteful.avaritia.gui.ContainerCustomWorkbench",
+        "com.gildedgames.the_aether.inventory.ContainerSkyrootWorkbench",
         "industries.angelic.adventuraarcanacore.wood.bench.WoodBenches$BenchContainer" },
     remap = false)
 public abstract class MixinSkyrootContainer {

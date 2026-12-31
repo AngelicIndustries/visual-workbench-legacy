@@ -105,6 +105,9 @@ public final class ClientProxy extends CommonProxy {
         String name = mc.currentScreen.getClass()
             .getSimpleName();
         return mc.currentScreen instanceof GuiCrafting || name.equals("GuiWorktable")
+            || name.equals("GuiSmithingTable")
+            || name.equals("GuiProjectBench")
+            || name.equals("GuiIntelligentWorkbench")
             || name.equals("CraftingStationGui")
             || name.equals("WorkbenchGui")
             || name.equals("GuiNetherCrafting")

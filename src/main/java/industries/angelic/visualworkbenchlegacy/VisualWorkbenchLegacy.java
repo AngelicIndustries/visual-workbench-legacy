@@ -13,6 +13,7 @@ import cpw.mods.fml.common.registry.GameRegistry;
 import industries.angelic.visualworkbenchlegacy.compat.TableOptions;
 import industries.angelic.visualworkbenchlegacy.compat.Tables;
 import industries.angelic.visualworkbenchlegacy.compat.Workbenches;
+import industries.angelic.visualworkbenchlegacy.inventory.SmithingTile;
 import industries.angelic.visualworkbenchlegacy.inventory.TableTile;
 import industries.angelic.visualworkbenchlegacy.inventory.UncraftingTile;
 import industries.angelic.visualworkbenchlegacy.network.Displays;
@@ -27,7 +28,9 @@ import industries.angelic.visualworkbenchlegacy.network.Displays;
     customProperties = { @Mod.CustomProperty(k = "license", v = "LGPLv3"),
         @Mod.CustomProperty(
             k = "issueTrackerUrl",
-            v = "https://github.com/AngelicIndustries/visual-workbench-legacy/issues") })
+            v = "https://github.com/AngelicIndustries/visual-workbench-legacy/issues"),
+        @Mod.CustomProperty(k = "iconFile", v = "assets/visualworkbenchlegacy/logo.png"),
+        @Mod.CustomProperty(k = "backgroundFile", v = "assets/visualworkbenchlegacy/background.png") })
 public class VisualWorkbenchLegacy {
 
     public static final String MODID = "visualworkbenchlegacy";
@@ -41,6 +44,7 @@ public class VisualWorkbenchLegacy {
     @Mod.EventHandler
     public void preInit(FMLPreInitializationEvent event) {
         GameRegistry.registerTileEntity(TableTile.class, MODID + ":crafting_table");
+        GameRegistry.registerTileEntity(SmithingTile.class, MODID + ":smithing_table");
         GameRegistry.registerTileEntity(UncraftingTile.class, MODID + ":uncrafting_table");
         TableOptions.load(event.getSuggestedConfigurationFile());
         Displays.init();

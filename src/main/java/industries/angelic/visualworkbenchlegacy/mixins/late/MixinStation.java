@@ -10,14 +10,16 @@ import org.spongepowered.asm.mixin.Pseudo;
 
 import industries.angelic.visualworkbenchlegacy.compat.Station;
 import industries.angelic.visualworkbenchlegacy.compat.TableOptions;
+import industries.angelic.visualworkbenchlegacy.inventory.SmithingTile;
 import industries.angelic.visualworkbenchlegacy.inventory.TableGrid;
 import industries.angelic.visualworkbenchlegacy.inventory.TableTile;
 import industries.angelic.visualworkbenchlegacy.inventory.UncraftingTile;
 
 @Pseudo
 @Mixin(
-    targets = { "twilightforest.block.BlockTFUncraftingTable", "com.pam.harvestcraft.BlockPamPot",
-        "com.pam.harvestcraft.BlockPamCuttingBoard" },
+    targets = { "fox.spiteful.avaritia.blocks.BlockDoubleCraft", "fox.spiteful.avaritia.blocks.BlockTripleCraft",
+        "ganymedes01.etfuturum.blocks.BlockSmithingTable", "twilightforest.block.BlockTFUncraftingTable",
+        "com.pam.harvestcraft.BlockPamPot", "com.pam.harvestcraft.BlockPamCuttingBoard" },
     remap = false)
 public abstract class MixinStation extends Block {
 
@@ -33,7 +35,10 @@ public abstract class MixinStation extends Block {
     @Override
     public TileEntity createTileEntity(World world, int meta) {
         if (!hasTileEntity(meta)) return null;
-        return Station.find(this) == Station.UNCRAFTING ? new UncraftingTile() : new TableTile();
+        Station station = Station.find(this);
+        if (station == Station.UNCRAFTING) return new UncraftingTile();
+        if (station == Station.SMITHING) return new SmithingTile();
+        return new TableTile();
     }
 
     @Override

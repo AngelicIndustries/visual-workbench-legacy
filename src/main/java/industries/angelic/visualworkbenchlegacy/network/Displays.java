@@ -58,7 +58,7 @@ public final class Displays {
         Chunk chunk = world.getChunkFromChunkCoords(event.chunk.chunkXPos, event.chunk.chunkZPos);
         for (TileEntity tile : new ArrayList<>(chunk.chunkTileEntityMap.values())) {
             if (!Tables.visible(tile) || tile.isInvalid()) continue;
-            ItemStack[] current = Tables.read(tile);
+            ItemStack[] current = Tables.read(tile, LAST.get(tile));
             LAST.putIfAbsent(tile, current);
             DisplayMessage message = new DisplayMessage(tile, current);
             if (!message.empty()) channel.sendTo(message, event.player);
@@ -95,9 +95,12 @@ public final class Displays {
                 || !(tile.getWorldObj() instanceof WorldServer world)
                 || !world.blockExists(tile.xCoord, tile.yCoord, tile.zCoord)
                 || world.getTileEntity(tile.xCoord, tile.yCoord, tile.zCoord) != tile) continue;
-            ItemStack[] current = Tables.read(tile);
+            ItemStack[] current = Tables.read(tile, LAST.get(tile));
             ItemStack[] previous = LAST.put(tile, current);
             if (identical(previous, current)) continue;
+            // RemoteIO edits its matrix without dirtying the containing tile.
+            if (Tables.kind(tile) == Tables.REMOTE && previous != null)
+                world.markTileEntityChunkModified(tile.xCoord, tile.yCoord, tile.zCoord, tile);
             DisplayMessage message = new DisplayMessage(tile, current);
             if (previous == null && message.empty()) continue;
             broadcast(world, message);

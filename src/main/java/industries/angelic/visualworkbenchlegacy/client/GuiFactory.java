@@ -44,6 +44,7 @@ public class GuiFactory implements IModGuiFactory {
             elements.add(new ConfigElement(Config.configuration.getCategory("tables")));
             elements.add(new ConfigElement(Config.configuration.getCategory("native")));
             elements.add(new ConfigElement(Config.configuration.getCategory("automation")));
+            elements.add(new ConfigElement(Config.configuration.getCategory("compatibility")));
             return elements;
         }
     }

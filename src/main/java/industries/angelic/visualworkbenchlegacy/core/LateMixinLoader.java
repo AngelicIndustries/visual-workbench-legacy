@@ -19,18 +19,26 @@ public class LateMixinLoader implements ILateMixinLoader {
     public List<String> getMixins(Set<String> mods) {
         List<String> mixins = new ArrayList<>();
         boolean wood = mods.contains("Natura") || mods.contains("netherlicious");
-        if (wood || mods.contains("TwilightForest")
+        boolean avaritia = mods.contains("Avaritia");
+        boolean smithing = mods.contains("etfuturum");
+        if (wood || avaritia
+            || smithing
+            || mods.contains("TwilightForest")
             || mods.contains("harvestcraft")
             || mods.contains("aether_legacy")
             || mods.contains("adventuraarcanacore")) mixins.add("MixinWoodenWorkbench");
-        if (wood || mods.contains("harvestcraft")) mixins.add("MixinWoodenContainer");
-        if (mods.contains("aether_legacy") || mods.contains("adventuraarcanacore")) mixins.add("MixinSkyrootContainer");
+        if (wood || smithing || mods.contains("harvestcraft")) mixins.add("MixinWoodenContainer");
+        if (avaritia || mods.contains("aether_legacy") || mods.contains("adventuraarcanacore"))
+            mixins.add("MixinSkyrootContainer");
         if (mods.contains("BiblioCraft")) mixins.add("MixinFancyWorkbench");
         if (mods.contains("TwilightForest")) {
             mixins.add("AccessorGoblinInput");
             mixins.add("MixinUncraftingContainer");
         }
-        if (mods.contains("harvestcraft") || mods.contains("TwilightForest")) mixins.add("MixinStation");
+        if (smithing || avaritia || mods.contains("harvestcraft") || mods.contains("TwilightForest"))
+            mixins.add("MixinStation");
+        if (mods.contains("ProjRed|Expansion")) mixins.add("MixinProjectBench");
+        if (mods.contains("RIO")) mixins.add("MixinRemoteGrid");
         return mixins;
     }
 }

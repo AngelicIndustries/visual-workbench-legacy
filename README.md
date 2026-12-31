@@ -1,57 +1,73 @@
 # Visual Workbench Legacy
 
-Leave a recipe on a crafting table and come back to finish it in Minecraft 1.7.10.
+[Visual Workbench](https://github.com/Fuzss/visual-workbench) backport for Minecraft 1.7.10.
 
-![A stick recipe on AAC and vanilla worktables in Adventura Arcana with BSL shaders](images/worktables.png)
+![logo](images/logo_small.png)
+
+[![hub](images/badges/github.png)](https://github.com/AngelicIndustries/visual-workbench-legacy/releases)
+[![67](images/badges/67.png)](https://67minecraft.com/mod/visual-workbench-legacy)
+[![maven](images/badges/maven.png)](https://maven.angelic.industries/#/releases/industries/angelic/visualworkbenchlegacy/VisualWorkbenchLegacy)
+![forge](images/badges/forge.png)
+[![cord](images/badges/cord.png)](https://discord.gg/xAWCqGrguG)
+
+<!-- Not published yet
+[![curse](images/badges/curse.png)](https://www.curseforge.com/minecraft/mc-mods/visual-workbench-legacy)
+[![modrinth](images/badges/modrinth.png)](https://modrinth.com/mod/visual-workbench-legacy)
+-->
+
+![Vanilla, Adventura Arcana Core and Forestry workbenches](images/gallery/workshop.png)
 
 ## Features
 
-* Vanilla, Aether Skyroot, Natura, Netherlicious and Adventura Arcana Core wooden crafting tables keep all nine inputs when you close the screen. Other players can see the recipe and craft from the same grid.
-* Worktables from Adventura Arcana Core and Forestry show their selected recipe, even with empty storage.
-* Tinkers' Construct crafting stations and slabs show the actual ingredients. Adjacent chests stay private.
-* The Twilight Forest Uncrafting Table saves the item to dismantle and the nine assembly inputs. Twilight Forest still calculates the recovered parts, enchantments and XP costs.
-* HarvestCraft's cutting board and pot display the recipe while open. Shared storage is optional for each.
-* Thaumcraft's Arcane Workbench and Automagy's Golem's Workbench show their saved grids. The Witching Gadgets Cutting Table shows the infused gem above its own ingredients.
-* BiblioCraft and BiblioWoods Fancy Workbenches show the recipe in the active book. Lock the bench to hide it.
-* Choose floating or flat ingredients, toggle the result and set who the grid faces in the mod config.
-* Hoppers can insert into shared wooden grids and HarvestCraft grids with storage enabled. Wooden tables report occupied slots to comparators.
+* Ingredients stay on the crafting table when you close the GUI. Other players can finish the recipe.
+* Flat or floating items, with an optional crafting result above the grid.
+* [Configure display and storage](https://github.com/AngelicIndustries/visual-workbench-legacy/blob/main/wiki/Configuration.md) per table. Tables with their own inventories keep using them.
 
-## Configuration
+[More screenshots](https://github.com/AngelicIndustries/visual-workbench-legacy/blob/main/wiki/Gallery.md) | [Wiki](https://github.com/AngelicIndustries/visual-workbench-legacy/blob/main/wiki/Home.md)
 
-Open the mod's config screen or edit `config/visualworkbenchlegacy.cfg`. Restart after changing a table setting.
-The server controls storage and which displays it sends. Clients can also hide individual displays locally.
+## Supported tables
 
-| Mode in `tables` | What happens when you close the menu |
+| Mod | Table |
 | --- | --- |
-| `PERSISTENT` | Ingredients stay in the shared grid and remain visible. Default for wooden tables and Twilight Forest. |
-| `DISPLAY_ONLY` | The display clears and the original menu handles the ingredients. Default for HarvestCraft. |
-| `STORAGE_ONLY` | Ingredients stay in the shared grid with no display. |
-| `OFF` | The table uses its original behavior with no display. |
-
-Each block ID has its own setting. Wood variants sharing an ID use the same mode.
-The `native` switches control overlays for blocks that already save their contents. Turning one off leaves that mod's storage and rendering alone.
-Under `automation`, `hopperInsertion` and `comparatorOutput` can be switched off independently of storage. The `display` section controls how ingredients and results look.
-
-Tables with added storage cannot be pushed by pistons. Breaking one drops the real inputs.
-If you turn storage off, the first use or break drops any previously saved inputs once.
-**Empty these tables before uninstalling** so you can recover everything while the mod is still installed.
-
-See the [wiki](wiki/Home.md) for compatibility and test coverage.
+| Minecraft | Crafting Table |
+| Adventura Arcana Core | Crafting Table (all wood types), Worktable |
+| Aether Legacy Departure | Skyroot Crafting Table |
+| Automagy | Golem's Workbench |
+| Avaritia | Compressed Crafting Table, Double Compressed Crafting Table |
+| BiblioCraft | Fancy Workbench (active recipe book) |
+| BiblioWoods | Fancy Workbenches for Biomes O' Plenty, Forestry and Natura |
+| Et Futurum Requiem | Smithing Table |
+| Forestry (stock and GTNH) | Worktable |
+| Natura | Crafting Table (all 13 wood types) |
+| Netherlicious | Crimson, Warped and Foxfire Crafting Tables |
+| Pam's HarvestCraft | Cutting Board, Pot (storage off by default for both) |
+| ProjectRed Expansion | Project Bench |
+| RemoteIO | Intelligent Workbench |
+| Thaumcraft 4 | Arcane Worktable |
+| The Twilight Forest | Uncrafting Table |
+| Tinkers' Construct | Crafting Station (full block, top and bottom slabs) |
+| Witching Gadgets | Cutting Table |
 
 ## Dependencies
 
-Install [UniMixins](https://github.com/LegacyModdingMC/UniMixins) and Visual Workbench Legacy on both the Forge server and clients. The other mods are optional.
+* [UniMixins](https://modrinth.com/mod/unimixins) [![curse](images/icons/curse.png)](https://www.curseforge.com/minecraft/mc-mods/unimixins) [![modrinth](images/icons/modrinth.png)](https://modrinth.com/mod/unimixins/versions) [![git](images/icons/git.png)](https://github.com/LegacyModdingMC/UniMixins/releases)
+
+Install both mods on the client and server. **Empty shared tables before uninstalling.**
 
 ## Building
 
-Use JDK 25 and run `./gradlew build`. Before the first tag, use `VERSION=0.0.1 ./gradlew build`.
+`./gradlew build` with JDK 25.
 
 ## Credits
 
-* [Fuzss](https://github.com/Fuzss/visual-workbench) for Visual Workbench.
-* [Prototik](https://www.curseforge.com/minecraft/mc-mods/realbench) for RealBench.
-* [GT New Horizons](https://github.com/GTNewHorizons/ExampleMod1.7.10) for the buildscript.
+* [Visual Workbench](https://github.com/Fuzss/visual-workbench) by Fuzss
+* [RealBench](https://www.curseforge.com/minecraft/mc-mods/realbench) by Prototik
+* [GT:NH buildscript](https://github.com/GTNewHorizons/ExampleMod1.7.10)
 
 ## License
 
-[LGPLv3](LICENSE)
+[LGPLv3](https://github.com/AngelicIndustries/visual-workbench-legacy/blob/main/LICENSE).
+
+<br>
+
+![license](images/license_small.png)

@@ -7,6 +7,7 @@
     "version": "${modVersion}",
     "mcversion": "${minecraftVersion}",
     "url": "https://github.com/AngelicIndustries/visual-workbench-legacy",
+    "logoFile": "assets/${modId}/logo.png",
     "authorList": ["Angelic Industries"],
     "credits": "Fuzss (Visual Workbench) and Prototik (RealBench)"
   }]

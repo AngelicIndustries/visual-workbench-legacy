@@ -50,6 +50,7 @@ public class TableTileTest {
         home.set(null, new File("."));
         Bootstrap.func_151354_b();
         TileEntity.addMapping(TableTile.class, "test:workbench");
+        TileEntity.addMapping(SmithingTile.class, "test:smithing");
         TileEntity.addMapping(UncraftingTile.class, "test:uncrafting");
     }
 
@@ -76,6 +77,65 @@ public class TableTileTest {
         assertEquals(1, loaded.decrStackSize(8, 1).stackSize);
         assertEquals(1, loaded.occupied());
         assertNull(loaded.decrStackSize(8, 1));
+    }
+
+    @Test
+    public void smithingStoresOnlyTheTwoRealInputs() {
+        SmithingTile tile = new SmithingTile();
+        TableGrid a = new TableGrid(null, tile);
+        TableGrid b = new TableGrid(null, tile);
+        assertEquals(2, a.getSizeInventory());
+        assertEquals(2, a.resultSlot());
+        ItemStack tool = new ItemStack(Items.diamond_pickaxe, 1, 73).setStackDisplayName("Prospector");
+        a.setInventorySlotContents(0, tool);
+        b.setInventorySlotContents(1, new ItemStack(Items.gold_ingot, 3));
+        assertSame(tool, b.getStackInRowAndColumn(0, 0));
+        assertSame(tile.getStackInSlot(1), a.getStackInRowAndColumn(1, 0));
+        assertNull(a.getStackInSlotOnClosing(0));
+        assertFalse(tile.isItemValidForSlot(2, tool));
+        assertFalse(tile.canInsertItem(0, tool, 1));
+        assertEquals(0, tile.getAccessibleSlotsFromSide(1).length);
+        tile.setInventorySlotContents(2, new ItemStack(Items.apple));
+        NBTTagCompound tag = new NBTTagCompound();
+        tile.writeToNBT(tag);
+        SmithingTile loaded = new SmithingTile();
+        loaded.readFromNBT(tag);
+        assertEquals(2, loaded.occupied());
+        assertTrue(ItemStack.areItemStacksEqual(tool, loaded.getStackInSlot(0)));
+        assertNull(loaded.getStackInSlot(2));
+        assertEquals(3, loaded.getStackInSlot(1).stackSize);
+    }
+
+    @Test
+    public void smithingDisplaysCopiesAndHidesStaleResults() {
+        Container menu = new Container() {
+
+            {
+                InventoryCrafting inputs = new InventoryCrafting(this, 2, 1);
+                addSlotToContainer(new Slot(inputs, 0, 0, 0));
+                addSlotToContainer(new Slot(inputs, 1, 0, 0));
+                addSlotToContainer(new Slot(new InventoryBasic("result", false, 1), 0, 0, 0));
+            }
+
+            @Override
+            public boolean canInteractWith(EntityPlayer player) {
+                return true;
+            }
+        };
+        ItemStack pick = new ItemStack(Items.iron_pickaxe);
+        menu.getSlot(0)
+            .putStack(pick);
+        menu.getSlot(2)
+            .putStack(new ItemStack(Items.diamond_pickaxe));
+        assertNull(Station.SMITHING.read(menu)[9]);
+        menu.getSlot(1)
+            .putStack(new ItemStack(Items.diamond));
+        ItemStack[] stacks = Station.SMITHING.read(menu);
+        assertNotSame(pick, stacks[3]);
+        assertEquals(Items.iron_pickaxe, stacks[3].getItem());
+        assertEquals(Items.diamond, stacks[5].getItem());
+        assertEquals(Items.diamond_pickaxe, stacks[9].getItem());
+        for (int i : new int[] { 0, 1, 2, 4, 6, 7, 8 }) assertNull(stacks[i]);
     }
 
     @Test

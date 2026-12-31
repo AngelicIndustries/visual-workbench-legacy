@@ -28,11 +28,13 @@ public final class TableOptions {
 
     private static final String AAC = "AAC Worktable", FORESTRY = "Forestry Worktable",
         STATION = "Tinkers Crafting Station", SLAB = "Tinkers Crafting Slab", ARCANE = "Thaumcraft Arcane Workbench",
-        GOLEM = "Automagy Golems Workbench", CUTTING = "Witching Gadgets Cutting Table";
+        GOLEM = "Automagy Golems Workbench", CUTTING = "Witching Gadgets Cutting Table",
+        PROJECT = "ProjectRed Project Bench", REMOTE = "RemoteIO Intelligent Workbench";
     private static final Map<Block, Mode> MODES = new IdentityHashMap<>();
     private static final Map<String, Boolean> NATIVE = new HashMap<>();
     private static final String[] CHOICES = { "OFF", "DISPLAY_ONLY", "STORAGE_ONLY", "PERSISTENT" };
     public static Configuration config;
+    public static boolean restoreRemoteGrid = true;
     public static boolean hopperInsertion = true;
     public static boolean comparatorOutput = true;
 
@@ -48,12 +50,20 @@ public final class TableOptions {
     }
 
     public static void init() {
+        restoreRemoteGrid = config
+            .get(
+                "compatibility",
+                "restoreRemoteGrid",
+                true,
+                "Allow RemoteIO to load saved inputs before a menu opens. Keep enabled even if the display is hidden.")
+            .setRequiresMcRestart(true)
+            .getBoolean();
         hopperInsertion = config
             .get(
                 "automation",
                 "hopperInsertion",
                 true,
-                "Allow sided insertion into shared wooden tables and HarvestCraft grids.")
+                "Allow sided insertion into shared 3x3 crafting tables and HarvestCraft grids.")
             .setRequiresMcRestart(true)
             .getBoolean();
         comparatorOutput = config
@@ -64,13 +74,16 @@ public final class TableOptions {
         for (Object entry : Block.blockRegistry) {
             Block block = (Block) entry;
             Station station = Station.find(block);
-            if (station != null && station != Station.WORKBENCH)
-                register(block, station == Station.UNCRAFTING ? Mode.PERSISTENT : Mode.DISPLAY_ONLY);
+            if (station != null && station != Station.WORKBENCH) register(
+                block,
+                station == Station.BOARD || station == Station.POT ? Mode.DISPLAY_ONLY : Mode.PERSISTENT);
             String id = Block.blockRegistry.getNameForObject(block);
-            if (id != null && (id.endsWith(":BiblioWoodFancyWorkbench") || id.equals("BiblioCraft:BiblioWorkbench")))
-                nativeDisplay(id);
+            if (id != null && (id.endsWith(":BiblioWoodFancyWorkbench")
+                || id.equals("BiblioWoodsForestry:BiblioWoodFancyWorkbench2")
+                || id.equals("BiblioCraft:BiblioWorkbench"))) nativeDisplay(id);
         }
-        for (String name : new String[] { AAC, FORESTRY, STATION, SLAB, ARCANE, GOLEM, CUTTING }) nativeDisplay(name);
+        for (String name : new String[] { AAC, FORESTRY, STATION, SLAB, ARCANE, GOLEM, CUTTING, PROJECT, REMOTE })
+            nativeDisplay(name);
         if (config.hasChanged()) config.save();
     }
 
@@ -114,6 +127,8 @@ public final class TableOptions {
             case Tables.ARCANE -> ARCANE;
             case Tables.GOLEM -> GOLEM;
             case Tables.CUTTING -> CUTTING;
+            case Tables.PROJECT -> PROJECT;
+            case Tables.REMOTE -> REMOTE;
             default -> null;
         };
         return key == null ? mode(block).display : NATIVE.getOrDefault(key, true);

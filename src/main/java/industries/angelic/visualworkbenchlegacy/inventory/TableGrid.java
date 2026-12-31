@@ -62,8 +62,9 @@ public final class TableGrid extends InventoryCrafting {
     public static InventoryCrafting create(Container owner, int width, int height) {
         TableTile table = OPENING.get();
         Station station = table == null ? null : Station.find(table.getBlockType());
-        if (station == null || !station.matches(table.getBlockType(), owner) || width != 3 || height != 3)
-            return new InventoryCrafting(owner, width, height);
+        if (station == null || !station.matches(table.getBlockType(), owner)
+            || width != table.width
+            || height != table.height) return new InventoryCrafting(owner, width, height);
         OPENING.remove();
         TableGrid grid = new TableGrid(owner, table);
         table.open(grid);
@@ -71,7 +72,7 @@ public final class TableGrid extends InventoryCrafting {
     }
 
     TableGrid(Container menu, TableTile table) {
-        super(menu, 3, 3);
+        super(menu, table.width, table.height);
         this.table = table;
         this.menu = menu;
     }
@@ -80,13 +81,17 @@ public final class TableGrid extends InventoryCrafting {
         menu.onCraftMatrixChanged(this);
     }
 
+    public int resultSlot() {
+        return table.resultSlot;
+    }
+
     ItemStack result() {
-        return menu.getSlot(0)
+        return menu.getSlot(resultSlot())
             .getStack();
     }
 
     void clearResult() {
-        menu.getSlot(0)
+        menu.getSlot(resultSlot())
             .putStack(null);
     }
 

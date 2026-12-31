@@ -7,7 +7,7 @@ import net.minecraft.item.ItemStack;
 
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
-import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
@@ -18,27 +18,37 @@ import industries.angelic.visualworkbenchlegacy.inventory.TableGrid;
 
 @Pseudo
 @Mixin(
-    targets = { "com.pam.harvestcraft.ContainerPamPot", "com.pam.harvestcraft.ContainerPamCuttingBoard",
-        "mods.natura.gui.WorkbenchContainer",
+    targets = { "ganymedes01.etfuturum.inventory.ContainerSmithingTable", "com.pam.harvestcraft.ContainerPamPot",
+        "com.pam.harvestcraft.ContainerPamCuttingBoard", "mods.natura.gui.WorkbenchContainer",
         "DelirusCrux.Netherlicious.Common.BlockItemUtility.ContainerNetherWorkbench" },
     remap = false)
 public abstract class MixinWoodenContainer extends Container {
 
-    @Shadow(remap = false)
-    public InventoryCrafting craftMatrix;
+    @Unique
+    private TableGrid visualworkbenchlegacy$grid;
 
     @Redirect(
         method = "<init>",
         at = @At(value = "NEW", target = "net/minecraft/inventory/InventoryCrafting"),
         require = 1)
     private InventoryCrafting visualworkbenchlegacy$create(Container owner, int width, int height) {
-        return TableGrid.create(owner, width, height);
+        InventoryCrafting inventory = TableGrid.create(owner, width, height);
+        if (inventory instanceof TableGrid grid) visualworkbenchlegacy$grid = grid;
+        return inventory;
+    }
+
+    // Et Futurum only computes the result when an input changes.
+    @Inject(method = "<init>", at = @At("RETURN"))
+    private void visualworkbenchlegacy$restore(CallbackInfo ci) {
+        TableGrid grid = visualworkbenchlegacy$grid;
+        if (grid != null && grid.resultSlot() == 2) onCraftMatrixChanged(grid);
     }
 
     // Natura and Netherlicious drop getStackInSlot(i) directly, even for a shared inventory.
     @Inject(method = { "onContainerClosed", "func_75134_a" }, at = @At("HEAD"), cancellable = true, require = 1)
     private void visualworkbenchlegacy$close(EntityPlayer player, CallbackInfo ci) {
-        if (craftMatrix instanceof TableGrid grid) {
+        TableGrid grid = visualworkbenchlegacy$grid;
+        if (grid != null) {
             grid.close();
             super.onContainerClosed(player);
             ci.cancel();
@@ -47,14 +57,16 @@ public abstract class MixinWoodenContainer extends Container {
 
     @Inject(method = { "canInteractWith", "func_75145_c" }, at = @At("HEAD"), cancellable = true, require = 1)
     private void visualworkbenchlegacy$validate(EntityPlayer player, CallbackInfoReturnable<Boolean> cir) {
-        if (craftMatrix instanceof TableGrid grid) cir.setReturnValue(grid.isUseableByPlayer(player));
+        TableGrid grid = visualworkbenchlegacy$grid;
+        if (grid != null) cir.setReturnValue(grid.isUseableByPlayer(player));
     }
 
     @Override
     public ItemStack slotClick(int slot, int button, int mode, EntityPlayer player) {
-        if (craftMatrix instanceof TableGrid grid) {
+        TableGrid grid = visualworkbenchlegacy$grid;
+        if (grid != null) {
             if (!grid.isUseableByPlayer(player)) return null;
-            if (slot == 0) onCraftMatrixChanged(grid);
+            if (slot == grid.resultSlot()) onCraftMatrixChanged(grid);
         }
         return super.slotClick(slot, button, mode, player);
     }

@@ -1,9 +1,10 @@
 # Crafting tables in Adventura Arcana
 
-The pack checks use Adventura Arcana at `61a2576` with local overrides.
+The original pack checks used Adventura Arcana at `61a2576` with local overrides.
 See [verification](Verification.md) for in-game coverage, including AAC,
 Forestry and Tinkers' Construct. Forestry and Tinkers are optional targets
-outside this pack snapshot.
+outside this pack snapshot. See the [follow-up audit](Pack-audit.md) for
+the newer AA snapshot and GT New Horizons 2.9.3.
 
 ## Shared crafting grids
 
@@ -59,6 +60,11 @@ the GUI closes. Shelving the book or locking the bench hides the pattern.
 The display reads the book's saved `grid` and `result` tags. Shelved
 books, each player's temporary crafting grid and the native book and
 title renderer are left alone.
+
+BiblioWoods Forestry 1.7 was checked separately. Both
+`BiblioWoodsForestry:BiblioWoodFancyWorkbench` and
+`BiblioWoodsForestry:BiblioWoodFancyWorkbench2` showed their saved books.
+Disabling the second switch hid only the second pattern.
 
 ## Other blocks checked
 
