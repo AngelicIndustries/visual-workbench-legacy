@@ -1,0 +1,7 @@
+repositories {
+    maven {
+        name = "Angelic Maven"
+        url "https://maven.angelic.industries/releases"
+    }
+    maven { url "https://mvn.falsepattern.com/releases/" }
+}

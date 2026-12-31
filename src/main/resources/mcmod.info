@@ -1,0 +1,13 @@
+{
+  "modListVersion": 2,
+  "modList": [{
+    "modid": "${modId}",
+    "name": "Visual Workbench Legacy",
+    "description": "Keep ingredients on crafting tables and see the recipe in the world.",
+    "version": "${modVersion}",
+    "mcversion": "${minecraftVersion}",
+    "url": "https://github.com/AngelicIndustries/visual-workbench-legacy",
+    "authorList": ["Angelic Industries"],
+    "credits": "Fuzss (Visual Workbench) and Prototik (RealBench)"
+  }]
+}

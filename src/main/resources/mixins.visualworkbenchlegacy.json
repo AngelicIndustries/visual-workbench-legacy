@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "minVersion": "0.8.7-GTNH",
+  "package": "industries.angelic.visualworkbenchlegacy.mixins.mid",
+  "refmap": "mixins.visualworkbenchlegacy.refmap.json",
+  "target": "@env(DEFAULT)",
+  "compatibilityLevel": "JAVA_8",
+  "client": []
+}
