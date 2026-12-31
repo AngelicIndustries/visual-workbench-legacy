@@ -56,7 +56,7 @@ Install both mods on the client and server. **Empty shared tables before uninsta
 
 ## Building
 
-`./gradlew build` with JDK 25.
+`./gradlew build`.
 
 ## Credits
 
@@ -67,6 +67,11 @@ Install both mods on the client and server. **Empty shared tables before uninsta
 ## License
 
 [LGPLv3](https://github.com/AngelicIndustries/visual-workbench-legacy/blob/main/LICENSE).
+
+## Buy me some creatine
+
+* [ko-fi.com](https://ko-fi.com/jackisasubtlejoke)
+* Monero: `893tQ56jWt7czBsqAGPq8J5BDnYVCg2tvKpvwTcMY1LS79iDabopdxoUzNLEZtRTH4ewAcKLJ4DM4V41fvrJGHgeKArxwmJ`
 
 <br>
 
