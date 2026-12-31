@@ -5,12 +5,15 @@
 ![logo](images/logo_small.png)
 
 [![hub](images/badges/github.png)](https://github.com/AngelicIndustries/visual-workbench-legacy/releases)
-[![curse](images/badges/curse.png)](https://www.curseforge.com/minecraft/mc-mods/visual-workbench-legacy)
-[![modrinth](images/badges/modrinth.png)](https://modrinth.com/mod/visual-workbench-legacy)
 [![67](images/badges/67.png)](https://67minecraft.com/mod/visual-workbench-legacy)
 [![maven](images/badges/maven.png)](https://maven.angelic.industries/#/releases/industries/angelic/visualworkbenchlegacy/VisualWorkbenchLegacy)
 ![forge](images/badges/forge.png)
 [![cord](images/badges/cord.png)](https://discord.gg/xAWCqGrguG)
+
+<!-- Not published yet
+[![curse](images/badges/curse.png)](https://www.curseforge.com/minecraft/mc-mods/visual-workbench-legacy)
+[![modrinth](images/badges/modrinth.png)](https://modrinth.com/mod/visual-workbench-legacy)
+-->
 
 ![Vanilla, Adventura Arcana Core and Forestry workbenches](images/gallery/workshop.png)
 
